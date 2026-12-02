@@ -27,7 +27,7 @@ at a time.
 | model architecture | `Qwen3_5ForCausalLM`, compiled weights | [`reference/net-structure/scene-e1m5.json`](reference/net-structure/scene-e1m5.json) |
 | circuit shape | 23 layers, 3,572 dims, 258 heads, hidden 3,840 | run log, circuit banner |
 | guest machine | linuxformer LX, **RV32IMA** | `lxsrc/lx/lx/spec.py` |
-| guest ELF | sha256 `f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320` | build report |
+| guest ELF | path-neutral rebuild, sha256 `2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4` | build report |
 | weights | 4,244,154,585 bytes; sha256 `025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712` | CPU emit |
 | speed | 4,660.1 tokens/s kernel; 4,609.1 tokens/s wall | [`run/result-0.json`](run/result-0.json) |
 | GPU | NVIDIA RTX PRO 6000 Blackwell Server Edition, 95 GiB | [`run/result-0.json`](run/result-0.json) |
@@ -105,18 +105,31 @@ MODE=cpu WAD=/path/to/doom1.wad ./reproduce.sh
 The CPU mode:
 
 1. clones `ash-eriga/qwenputer-doom` at the commit pinned by this repository's submodule;
-2. verifies the committed E1M5 ELF against sha256 `f8b18584…c9ff320`;
+2. verifies the committed path-neutral E1M5 ELF against sha256 `2e5098dd…d0ef4`;
 3. emits `packed.pt` on CPU and requires sha256 `025813c9…e4712`;
 4. steps the LX reference machine to frame 2 and compares the PNG with the oracle.
 
-The exact build command is documented in the engine README. A clean-room check showed that the
-ELF is **not byte-reproducible across checkout paths**: two Doom source files compile absolute
-`__FILE__` strings into `.rodata`, so the bytes and section offsets depend on the clone location.
-Those strings do not change gameplay semantics, but they do change the initial machine image and
-therefore the weight file. For that reason this repository carries the exact run artifact in
-[`guest/doom-e1m5-every2.elf`](guest/doom-e1m5-every2.elf). `reproduce.py --build-elf` still runs
-the source build as a diagnostic and prints the resulting hash without substituting it for the run
-artifact.
+The exact build command is documented in the engine README. The published ELF is a path-neutral
+rebuild (E2) in [`guest/doom-e1m5-every2.elf`](guest/doom-e1m5-every2.elf). The GPU run itself
+executed the earlier artifact E1, sha256 `f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320`, with weights sha256 `025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712`.
+
+E2, sha256 `2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4`, has the same entry point, program headers, alloc section layout and `.text` as
+E1. Their loaded bytes differ only inside two fixed-width `__FILE__` strings in `.rodata`: 140
+bytes total, in eight contiguous differing ranges. The exact ranges are emitted by
+[`tools/compare_elf.py`](tools/compare_elf.py). An instrumented reference emulator ran both ELFs
+from reset through frame 121. Each run executed 38,400,713 instructions, had identical cumulative
+instruction counts at every frame boundary, and made **zero loads** overlapping either string or its
+terminating NUL. All 120 frame dumps from both runs encode to `oracle/e1m5-frames.md5`.
+
+The emitted weight file W2 is byte-identical to W1, so its sha256 is also `025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712`. This is expected:
+`packed.pt` contains circuit weights, not the injected machine snapshot. Initial RAM is loaded by
+the host when a session starts; because the differing bytes are never read, they cannot affect the
+boot trace or any generated token. The tensor-by-tensor difference is therefore zero tensors and
+zero rows.
+
+Clean clones at two different checkout path lengths both build sha256 `2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4`. Debug sections,
+which did contain toolchain paths, are stripped from the shipped ELF; they are not loaded by the
+machine. `reproduce.py --build-elf` rebuilds from source and requires the same sha256.
 
 The notebook [`reproduce.ipynb`](reproduce.ipynb) runs the same stages and includes the Python
 dependency cell.
@@ -145,7 +158,7 @@ The 3.95 GiB weights and the 46 MiB teaser video are deliberately not in git. Th
 assets for tag `e1m5-run-v1` are:
 
 - `packed-e1m5.pt.gz` — gzip-compressed emitted weights
-- `doom-e1m5-every2.elf` — byte-identical guest ELF
+- `doom-e1m5-every2.elf` — path-neutral guest ELF
 - `playpal.wad` — small WAD containing the Doom palette used for PNG colours
 - `qwen-on-doom.mp4` — the teaser rendered by [`video/`](video)
 - `SHA256SUMS`

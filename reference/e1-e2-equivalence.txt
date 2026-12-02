@@ -1,0 +1,18 @@
+E1M5 E1/E2 equivalence evidence (local CPU validation, 2026-12-02)
+
+E1 sha256 f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320
+E2 sha256 2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4
+W1/W2 packed.pt sha256 025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712 (byte-identical)
+
+Loaded-memory comparison: same entry point, same two PT_LOAD segments, same alloc section
+addresses/sizes, byte-identical .text. 140 differing bytes total, all inside the fixed-width
+__FILE__ strings in r_data.c and w_wad.c. Reproduce with:
+  python tools/compare_elf.py E1 E2
+
+Read-watch instrumented fastemu-lf, reset through frame 121:
+  E1: 38,400,713 instructions; loads overlapping the strings+NULs: 0 instructions, 0 bytes
+  E2: 38,400,713 instructions; loads overlapping the strings+NULs: 0 instructions, 0 bytes
+  cumulative instruction counts identical at all 121 frame boundaries
+  frames 2..121: 120/120 PPM dumps encode to oracle/e1m5-frames.md5 for both ELFs
+
+Reproducibility: clean builds at checkout paths of different lengths both produced 2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4.

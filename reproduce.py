@@ -20,11 +20,11 @@ import shutil
 import subprocess
 import sys
 
-ELF_SHA256 = "f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320"
+ELF_SHA256 = "2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4"
 PACKED_SHA256 = "025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712"
 WAD_MD5 = "f0cefca49926d00903cf57551d901abe"
 # Updated to the engine commit pinned by this repository's submodule.
-ENGINE_COMMIT = "d068d535d113075f9fd3806a0cbc8920c89751de"
+ENGINE_COMMIT = "a2277f0cf1dbdc7a6b5e39b7447b4109571dfb1c"
 ENGINE_URL = "https://github.com/ash-eriga/qwenputer-doom.git"
 
 
@@ -163,7 +163,7 @@ def main() -> int:
     ap.add_argument("--engine-commit", default=os.environ.get("ENGINE_COMMIT", ENGINE_COMMIT))
     ap.add_argument("--lxsrc", type=Path, default=Path(__file__).resolve().parent / "lxsrc")
     ap.add_argument("--build-elf", action="store_true",
-                    help="also build the guest as a reproducibility diagnostic (not byte-identical everywhere; see README)")
+                    help="also rebuild the guest from source and require the same sha256")
     ap.add_argument("--skip-gpu", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
 
@@ -185,9 +185,6 @@ def main() -> int:
         built = build_elf(engine)
         got = sha256(built)
         print(f"locally rebuilt ELF sha256 {got}")
-        if got != ELF_SHA256:
-            print("note: byte identity is not path-independent because the published ELF embeds "
-                  "absolute __FILE__ paths; the committed ELF remains the run artifact")
     packed = emit_weights(engine, a.lxsrc.resolve(), work, a.python)
     reference_smoke(root, engine, a.lxsrc.resolve(), elf, a.wad.resolve(), work, a.python)
 

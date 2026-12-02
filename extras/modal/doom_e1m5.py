@@ -12,11 +12,11 @@ COMMIT = "4958446"  # qwenputer-doom asm-renderer-cost
 REPO = "/root/qwenputer-doom"
 LXSRC = "/root/Doom-On-Qwen/lxsrc"
 ELF = "/root/doom-e1m5-every2.elf"
-ELF_SHA = "f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320"
+ELF_SHA = "2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4"
 # exists only on the local side; inside the container the script sits at /root and the
 # file is already baked in at ELF
 _here = Path(__file__).resolve()
-LOCAL_ELF = (_here.parents[2] / "guestprof" / "doom-e1m5-every2.elf") if len(_here.parents) > 2 else None
+LOCAL_ELF = (_here.parents[2] / "guest" / "doom-e1m5-every2.elf") if len(_here.parents) > 2 else None
 if LOCAL_ELF is not None and not LOCAL_ELF.exists():
     LOCAL_ELF = None
 
