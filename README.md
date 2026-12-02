@@ -1,6 +1,8 @@
 # Doom on Qwen
 
-![Doom E1M5 generated inside a compiled Qwen3.5 machine](docs/preview-e1m5.webp)
+[![Teaser: Doom ran inside a 23-layer Qwen3.5 model. Click to play the 22-second video.](docs/teaser-poster.jpg)](https://github.com/ash-eriga/Doom-On-Qwen/releases/download/e1m5-run-v1/qwen-on-doom.mp4)
+
+**[Watch the 22-second teaser](https://github.com/ash-eriga/Doom-On-Qwen/releases/download/e1m5-run-v1/qwen-on-doom.mp4)** · [Release assets](https://github.com/ash-eriga/Doom-On-Qwen/releases/tag/e1m5-run-v1) · [Reproduce it](#reproduce-it)
 
 Doom E1M5 ran sequentially inside a 23-layer Qwen3.5-architecture model: every one of the
 49.8 million generated tokens was the model's own argmax, fed back as the next input. All 120
@@ -13,6 +15,10 @@ no part of the run samples or inpaints pixels; it executes the guest instruction
 at a time.
 
 ## Result
+
+The 120 frames the model generated, played back in order:
+
+![Doom E1M5 generated inside a compiled Qwen3.5 machine](docs/preview-e1m5.webp)
 
 | fact | value | source |
 |---|---:|---|
@@ -167,8 +173,8 @@ GPUs are untested even when they satisfy the memory requirements.
 
 ### Prebuilt assets
 
-The 3.95 GiB weights and the 46 MiB teaser video are deliberately not in git. The intended release
-assets for tag `e1m5-run-v1` are:
+The 3.95 GiB weights and the 45 MiB teaser video are deliberately not in git. They are attached
+to the release [`e1m5-run-v1`](https://github.com/ash-eriga/Doom-On-Qwen/releases/tag/e1m5-run-v1):
 
 - `packed-e1m5.pt.gz` — gzip-compressed emitted weights
 - `doom-e1m5-every2.elf` — path-neutral guest ELF
@@ -177,7 +183,12 @@ assets for tag `e1m5-run-v1` are:
 - `SHA256SUMS`
 
 The reproduction does not require these assets: it builds and emits locally. They are a convenience
-for owners of machines without a RISC-V toolchain or enough CPU RAM.
+for owners of machines without a RISC-V toolchain or enough CPU RAM. To check a download:
+
+```sh
+sha256sum -c SHA256SUMS
+gunzip -c packed-e1m5.pt.gz | sha256sum   # 025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712
+```
 
 ## The video project
 
