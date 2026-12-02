@@ -86,7 +86,20 @@ You need:
 - a RISC-V bare-metal toolchain and picolibc (`gcc-riscv64-unknown-elf`,
   `picolibc-riscv64-unknown-elf` on Debian/Ubuntu)
 - about 16 GB RAM and 10 GB free disk for the CPU weight emit
-- for the GPU stage, the pinned torch/CUDA stack in `reproduce.ipynb`
+- for the GPU stage, an NVIDIA driver >= 580 (CUDA 13) and the GPU listed under "GPU modes"
+
+Install the pinned Python stack (the notebook does this for you):
+
+```sh
+pip install 'torch==2.11.0' --index-url https://download.pytorch.org/whl/cu130   # CPU-only: .../whl/cpu
+pip install 'transformers==5.22.*' fla-core==0.5.2 flash-linear-attention==0.5.2 accelerate safetensors numpy pillow
+pip install --no-deps torchcodec
+# GPU modes only: nvcc matching torch's CUDA, used to compile the megakernel at run time
+pip install 'nvidia-cuda-nvcc==13.0.*' 'nvidia-cuda-crt==13.0.*' 'nvidia-nvvm==13.0.*' 'nvidia-cuda-cccl==13.0.*' 'nvidia-cuda-runtime==13.0.*'
+```
+
+A public copy of the shareware WAD with the right MD5 is, for example,
+`https://github.com/Akbar30Bill/DOOM_wads/raw/master/doom1.wad` (third-party mirror; check the MD5).
 
 Then:
 

@@ -56,6 +56,10 @@ def need_imports(python: str):
             "  python3 -m pip install 'transformers==5.22.*' fla-core==0.5.2 "
             "flash-linear-attention==0.5.2 accelerate safetensors numpy pillow\n"
             "  python3 -m pip install --no-deps torchcodec\n"
+            "GPU modes also need nvcc matching torch's CUDA (the megakernel is compiled at run time):\n"
+            "  python3 -m pip install 'nvidia-cuda-nvcc==13.0.*' 'nvidia-cuda-crt==13.0.*' "
+            "'nvidia-nvvm==13.0.*' 'nvidia-cuda-cccl==13.0.*' 'nvidia-cuda-runtime==13.0.*'\n"
+            "  (or set LX_CUDA_HOME to a CUDA 13 toolkit)\n"
             "Use the CPU torch index instead for a CPU-only emit."
         )
 
@@ -172,6 +176,14 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     print(f"work directory: {work}")
     engine = clone_engine(work, a.engine_url, a.engine_commit)
+    if a.mode in ("short", "full"):
+        # fail before the weight emit, not after it: a CUDA device and an nvcc matching torch's CUDA
+        check = ("import sys; sys.path.insert(0, 'port-asm/integration/gpu/megakernel'); "
+                 "import torch, mk_build; assert torch.cuda.is_available(), 'no CUDA device visible'; "
+                 "print('GPU', torch.cuda.get_device_name(0), '| nvcc', mk_build.cuda_home())")
+        if subprocess.run([a.python, "-c", check], cwd=engine).returncode:
+            raise SystemExit("GPU mode needs a CUDA device and nvcc matching torch's CUDA; "
+                             "see the README's install block (nvidia-cuda-nvcc wheels or LX_CUDA_HOME)")
     elfdir = work / "elf"
     elfdir.mkdir(exist_ok=True)
     elf = elfdir / "doom-e1m5-every2.elf"
