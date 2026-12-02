@@ -1,0 +1,93 @@
+{
+ "env": {
+  "ok": true,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "cc": "12.0",
+  "sms": 188,
+  "mem_gib": 95.0,
+  "torch": "2.11.0+cu130",
+  "torch_cuda": "13.0",
+  "nvcc": "/usr/local/lib/python3.12/site-packages/nvidia/cu13",
+  "nvcc_major": 13,
+  "arch": "sm_120",
+  "driver": "620.70.06"
+ },
+ "build": {
+  "ok": true,
+  "build_s": 14.9,
+  "peak_gib": 5.75,
+  "phases": 38,
+  "items": 258,
+  "ctas": 188,
+  "csr_nnz": 3185142,
+  "csc_nnz": 97868,
+  "head_nnz": 13793373,
+  "chans": 179843,
+  "head_dense": 15,
+  "head_sparse": 212,
+  "res_max": 91808,
+  "res_min": 57328,
+  "smem": 101376,
+  "smem_base": 55168,
+  "smem_cap": 101376,
+  "res_total": 12360144,
+  "res_resident": 8622480,
+  "res_global": 3737664,
+  "ctas_spilling": 188,
+  "head_rows": 2447,
+  "head_parts": 1,
+  "hidden": 3840,
+  "pairs": [
+   6,
+   8,
+   10,
+   12
+  ],
+  "groups": [
+   [
+    27,
+    8
+   ]
+  ],
+  "grp_items_max": 1
+ },
+ "stock": {
+  "ok": true,
+  "tokens": 2000,
+  "same_as_stock": true,
+  "first_difference_vs_stock": null,
+  "state_elements_differ": 0,
+  "first_difference_vs_ref": null,
+  "stock_first_difference_vs_ref": null,
+  "stock_tok_per_s": 224.0,
+  "mega_first_launch_tok_per_s": 4505.1
+ },
+ "play": {
+  "ok": true,
+  "frame": 121,
+  "tokens": 49800000,
+  "typed": 0,
+  "waiting": 0,
+  "inputs_checked": 49800000,
+  "verified": true,
+  "divergence": null,
+  "run_seconds": 10686.477,
+  "check_seconds": 91.496,
+  "wall_seconds": 10804.7,
+  "tok_per_s_kernel": 4660.1,
+  "tok_per_s_wall": 4609.1,
+  "frames_per_s_wall": 0.01,
+  "typed_requests": [],
+  "pngs": [
+   "/vol/e1m5/full/frames/frame-0002.png",
+   "/vol/e1m5/full/frames/frame-0003.png",
+   "/vol/e1m5/full/frames/frame-0004.png",
+   "/vol/e1m5/full/frames/frame-0005.png",
+   "..."
+  ],
+  "png_count": 120,
+  "frames_compared": 120,
+  "frames_differ": []
+ },
+ "passed": true
+}
