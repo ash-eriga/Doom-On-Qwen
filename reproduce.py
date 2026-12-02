@@ -83,8 +83,9 @@ def prepare_guest(engine: Path, wad: Path):
     if not (engine / "doomgeneric").exists():
         run(["./get-doomgeneric.sh"], cwd=engine)
     dg = engine / "doomgeneric"
-    check = subprocess.run(["git", "apply", "--check", "../port-lf/doomgeneric-lf.patch"], cwd=dg)
-    if check.returncode == 0:
+    already = subprocess.run(["git", "apply", "--reverse", "--check", "../port-lf/doomgeneric-lf.patch"],
+                             cwd=dg, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if already.returncode != 0:
         run(["git", "apply", "../port-lf/doomgeneric-lf.patch"], cwd=dg)
 
 
@@ -171,7 +172,6 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     print(f"work directory: {work}")
     engine = clone_engine(work, a.engine_url, a.engine_commit)
-    prepare_guest(engine, a.wad.resolve())
     elfdir = work / "elf"
     elfdir.mkdir(exist_ok=True)
     elf = elfdir / "doom-e1m5-every2.elf"
@@ -181,6 +181,7 @@ def main() -> int:
     shutil.copyfile(committed, elf)
     print(f"ELF ready: {elf} (committed artifact, sha256 {ELF_SHA256})")
     if a.build_elf:
+        prepare_guest(engine, a.wad.resolve())
         built = build_elf(engine)
         got = sha256(built)
         print(f"locally rebuilt ELF sha256 {got}")
