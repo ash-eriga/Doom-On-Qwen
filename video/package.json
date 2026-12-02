@@ -1,0 +1,16 @@
+{
+  "name": "qwen-on-doom-teaser",
+  "private": true,
+  "type": "module",
+  "description": "Cinematic teaser for Qwen on Doom (23-layer sequential GPU run). One command: ./build.sh",
+  "scripts": {
+    "browser": "playwright-core install chromium-headless-shell"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.2.6",
+    "@fontsource/jetbrains-mono": "5.2.6",
+    "@fontsource/press-start-2p": "5.2.6",
+    "playwright-core": "1.56.1",
+    "three": "0.180.0"
+  }
+}

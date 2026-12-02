@@ -1,0 +1,54 @@
+From e4530ce1e8c8ff9fd43376f47369978b48e3c4d9 Mon Sep 17 00:00:00 2001
+From: ash-eriga <347392360+ash-eriga@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 19:40:51 -0300
+Subject: [PATCH] port-asm/gpu: checkpoint skips the full-attention cache layer
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ port-asm/integration/gpu/mega_check.py | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/port-asm/integration/gpu/mega_check.py b/port-asm/integration/gpu/mega_check.py
+index 29e75b5..485dece 100644
+--- a/port-asm/integration/gpu/mega_check.py
++++ b/port-asm/integration/gpu/mega_check.py
+@@ -304,11 +304,11 @@ def play(rt, mg, a) -> None:
+         import torch
+         ckpt = torch.load(a.checkpoint, map_location="cpu", weights_only=False)
+         for i, t in enumerate(ckpt["conv_states"]):
+-            cur = sess.cache.layers[i].conv_states
++            cur = getattr(sess.cache.layers[i], "conv_states", None)
+             if t is not None and cur is not None and cur[0] is not None:
+                 cur[0].copy_(t)
+         for i, t in enumerate(ckpt["recurrent_states"]):
+-            cur = sess.cache.layers[i].recurrent_states
++            cur = getattr(sess.cache.layers[i], "recurrent_states", None)
+             if t is not None and cur is not None and cur[0] is not None:
+                 cur[0].copy_(t)
+         game.tokens = ckpt["tokens"]
+@@ -329,6 +329,11 @@ def play(rt, mg, a) -> None:
+         print(json.dumps({"resumed": str(a.checkpoint), "tokens": game.tokens,
+                           "frame": game.frame}), flush=True)
+ 
++    def layer_state(layer, name):
++        # the last layer is the full-attention DynamicLayer: no linear-attention state
++        st = getattr(layer, name, None)
++        return st[0].cpu() if st is not None and st[0] is not None else None
++
+     def save_ckpt() -> None:
+         import torch
+         game.sync()
+@@ -339,8 +344,8 @@ def play(rt, mg, a) -> None:
+             "next_input": game.next_input, "last_input": game.last_input,
+             "waiting": game.waiting, "typed": game.typed, "typed_byte": game.typed_byte,
+             "shadow_m": game.shadow.m if game.shadow is not None else None,
+-            "conv_states": [(l.conv_states[0].cpu() if l.conv_states is not None and l.conv_states[0] is not None else None) for l in sess.cache.layers],
+-            "recurrent_states": [(l.recurrent_states[0].cpu() if l.recurrent_states is not None and l.recurrent_states[0] is not None else None) for l in sess.cache.layers],
++            "conv_states": [layer_state(l, "conv_states") for l in sess.cache.layers],
++            "recurrent_states": [layer_state(l, "recurrent_states") for l in sess.cache.layers],
+         }
+         tmp = Path(f"{a.checkpoint}.tmp")
+         torch.save(ckpt, tmp)
+-- 
+2.56.1
+
