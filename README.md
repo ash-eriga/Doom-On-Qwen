@@ -8,8 +8,8 @@ Doom E1M5 ran sequentially inside a 23-layer Qwen3.5-architecture model: every o
 49.8 million generated tokens was the model's own argmax, fed back as the next input. All 120
 generated frames match the CPU reference byte for byte.
 
-The weights were not trained. They were emitted by a compiler from the linuxformer LX machine:
-a RISC-V computer whose registers, RAM and program counter live in the model's recurrence state.
+A compiler emitted the linuxformer LX machine into the model's weights: a RISC-V computer whose
+registers, RAM and program counter live in the model's recurrence state.
 DoomGeneric runs on that machine as a real guest program. The model is not a video generator and
 no part of the run samples or inpaints pixels; it executes the guest instruction stream one token
 at a time.

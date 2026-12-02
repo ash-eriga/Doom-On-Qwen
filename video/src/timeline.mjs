@@ -54,7 +54,6 @@ export const TOTAL = END.start + 128;
 // {NAME} fields are filled at render time from reference/net-structure/scene-e1m5.json (src/scene.mjs).
 export const OPEN_CAPTIONS = [
   { a: 6,   b: 31,  kicker: 'QWEN3.5 ARCHITECTURE · {LAYERS} LAYERS', text: 'THIS IS A NEURAL NETWORK.' },
-  { a: 41,  b: 63,  kicker: 'WEIGHTS COMPILED, NOT LEARNED', text: 'NOBODY TRAINED IT.' },
   { a: 80,  b: 124, kicker: '{HEADS} HEADS · {UNITS} MLP UNITS', text: 'ITS WEIGHTS ARE A RISC-V CPU.' },
   { a: 134, b: 176, kicker: 'EACH OUTPUT IS THE NEXT INPUT', text: 'ONE TOKEN AT A TIME.' },
   { a: 190, b: 220, kicker: 'FRAMEBUFFER · {FBBYTES} BYTES · {FBHEADS} HEADS OF LAYER {FBLAYER}', text: 'ITS MEMORY HOLDS THE SCREEN.' },

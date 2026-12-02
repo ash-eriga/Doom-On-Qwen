@@ -64,7 +64,7 @@ different scales, never two frames.
 
 | time | frames | what |
 |---|---|---|
-| 0.0–2.4 s | 0–71 | **Shot 1, inside.** 2.39:1 letterbox. From behind the input, down the stack: one token leaves the input and flies along the residual axis through L00–L11, lighting each layer it passes; focus follows it; the camera cranes out to the side. Captions: "THIS IS A NEURAL NETWORK." → "NOBODY TRAINED IT." |
+| 0.0–2.4 s | 0–71 | **Shot 1, inside.** 2.39:1 letterbox. From behind the input, down the stack: one token leaves the input and flies along the residual axis through L00–L11, lighting each layer it passes; focus follows it; the camera cranes out to the side. Caption: "THIS IS A NEURAL NETWORK." |
 | 2.4–5.8 s | 72–173 | **Shot 2, the machine.** Hard cut to the whole network side-on. A token makes one pass (1.5 s); as it passes each part, a callout names it (FETCH, DECODE, REGISTERS, ALU, MEMORY, OUTPUT, with layer and count). Then the output goes back over the top into the input and the loop speeds up, each closing a thump. Captions: "ITS WEIGHTS ARE A RISC-V CPU." → "ONE TOKEN AT A TIME." |
 | 5.8–7.2 s | 174–215 | **Into layer 20, no cut.** The same shot flies on: the camera leaves the wide view with the wide view's own velocity, swoops down to the stack and along it, past the bare rings of L14–L19, and comes round to the front of layer 20. The rest of the network goes dark as it arrives, the letterbox opens, and the framebuffer's 3 RAM heads light up. Caption: "ITS MEMORY HOLDS THE SCREEN." (6.3–7.6 s) |
 | 7.2–8.8 s | 216–263 | **The screen is assembled from memory.** An empty screen hangs above the ring, with the gameplay HUD's amber brackets on its corners. The 16,000 framebuffer bytes leave the 3 heads in address order (ram246 first, then ram247, then ram248), each a dot in the colour of the frame-2 pixel it holds, and land on that pixel: frame 2 builds row by row from the top, each pixel flashing as it lands. A readout above the screen counts the bytes on screen (0 → 16,000) and shows the address of the last one (0x801ECEF8 → 0x801F0D77). From 8.3 s the camera pushes into the screen |
@@ -89,7 +89,6 @@ this run's `packed.pt` (head and unit counts per layer equal; all 36,719 units i
 |---|---|
 | "THIS IS A NEURAL NETWORK." | HANDOFF "Facts": the machine is a Qwen3.5-architecture model (`Qwen3_5ForCausalLM`), a transformer; it runs as one |
 | "QWEN3.5 ARCHITECTURE · 23 LAYERS" | HANDOFF "Facts": 23-layer Qwen3.5-architecture model (`Qwen3_5ForCausalLM`). JSON `stats.layers` = 23 = `len(packed.pt["mlp"])` |
-| "NOBODY TRAINED IT." / "WEIGHTS COMPILED, NOT LEARNED" | Facts: "weights compiled, not trained". "The run": "compiled into `Qwen3_5ForCausalLM` weights — no training" |
 | "ITS WEIGHTS ARE A RISC-V CPU." | "The run": linuxformer LX machine (RV32IM) compiled into the weights. The guest is an RV32IM DoomGeneric ELF |
 | "258 HEADS · 36,719 MLP UNITS" | JSON `stats.heads`, `stats.ffn_units` (lx `core.stats()`); per layer equal to `packed.pt` `gdn[L].kh` rows and `mlp[L].w_g` rows (asserted by `extract_scene.py`) |
 | "FETCH · L02 · 4 ROM HEADS" | JSON `rom`: 4 heads `rom0`–`rom3`, all in layer 2; they hold the kernel text (`text_end` 0x38000 = 229,376 B) |
