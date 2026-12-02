@@ -1,8 +1,8 @@
 # Doom on Qwen
 
-[![Teaser: Doom ran inside a 23-layer Qwen3.5 model. Click to play the 22-second video.](docs/teaser-poster.jpg)](https://github.com/ash-eriga/Doom-On-Qwen/releases/download/e1m5-run-v1/qwen-on-doom.mp4)
+[![Teaser: Doom ran inside a 23-layer Qwen3.5 model. Click for the 1080p video with sound.](docs/teaser.webp)](https://github.com/ash-eriga/Doom-On-Qwen/releases/download/e1m5-run-v1/qwen-on-doom.mp4)
 
-**[Watch the 22-second teaser](https://github.com/ash-eriga/Doom-On-Qwen/releases/download/e1m5-run-v1/qwen-on-doom.mp4)** · [Release assets](https://github.com/ash-eriga/Doom-On-Qwen/releases/tag/e1m5-run-v1) · [Reproduce it](#reproduce-it)
+**[Watch in 1080p with sound](https://github.com/ash-eriga/Doom-On-Qwen/releases/download/e1m5-run-v1/qwen-on-doom.mp4)** · [Release assets](https://github.com/ash-eriga/Doom-On-Qwen/releases/tag/e1m5-run-v1) · [Reproduce it](#reproduce-it)
 
 Doom E1M5 ran sequentially inside a 23-layer Qwen3.5-architecture model: every one of the
 49.8 million generated tokens was the model's own argmax, fed back as the next input. All 120
