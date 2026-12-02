@@ -11,7 +11,7 @@ counts (`../reference/frame-tokens.csv`), the network's per-layer map
 ## Rebuild
 
 ```bash
-cd new-edit
+cd video
 ./build.sh
 ```
 
@@ -35,7 +35,7 @@ Partial re-renders: `node render.mjs --from 500 --to 640` or `--only 0,240,588`.
 their frame number, so a partial render matches the full one.
 
 Determinism: the picture and sound use no clock and no `Math.random` (the clock only times the render log). Geometry comes from a seeded PRNG and all animation is a
-function of the frame number. Audio uses a seeded PRNG. `build/` and `node_modules/` are gitignored.
+function of the frame number. Audio uses a seeded PRNG. `build/`, `out/` and `node_modules/` are gitignored.
 
 ## How it is put together
 
