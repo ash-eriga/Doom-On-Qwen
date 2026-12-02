@@ -1,4 +1,6 @@
-# Oracle
+# Oracle (historical 192x120 run)
+
+**This is the oracle of the older verified/chunked run, not the 23-layer sequential run. The current oracle is `oracle/e1m5-frames.md5` at the repository root.**
 
 The ground truth the in-weights run is checked against, for the 192x120 build.
 
