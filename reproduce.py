@@ -24,7 +24,7 @@ ELF_SHA256 = "f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320"
 PACKED_SHA256 = "025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712"
 WAD_MD5 = "f0cefca49926d00903cf57551d901abe"
 # Updated to the engine commit pinned by this repository's submodule.
-ENGINE_COMMIT = "fc7d6d7b863bddf2e54aaf43bfeff8c52578c3fc"
+ENGINE_COMMIT = "d068d535d113075f9fd3806a0cbc8920c89751de"
 ENGINE_URL = "https://github.com/ash-eriga/qwenputer-doom.git"
 
 
