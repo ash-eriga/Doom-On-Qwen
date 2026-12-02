@@ -10,6 +10,7 @@ PNG encoding is the same deterministic encoding used by mega_check.py.
 import argparse
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 RAM_BASE = 0x80000000
@@ -41,7 +42,21 @@ def main() -> int:
     for p in (gpu, integration):
         sys.path.insert(0, str(p))
     from packed_model import add_lxsrc, load_elf_config, make_initial_machine
-    from mega_play import png_bytes
+
+    def png_bytes(indices: bytes, width: int, height: int, pal: bytes, scale: int = 1) -> bytes:
+        rows = []
+        for y in range(height):
+            line = b"".join(pal[3 * v:3 * v + 3] * scale
+                            for v in indices[y * width:(y + 1) * width])
+            rows.extend([b"\0" + line] * scale)
+
+        def chunk(tag: bytes, data: bytes) -> bytes:
+            return (struct.pack(">I", len(data)) + tag + data
+                    + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
+
+        w, h = width * scale, height * scale
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(b"".join(rows), 6)) + chunk(b"IEND", b""))
 
     add_lxsrc(a.lxsrc)
     elf, cfg = load_elf_config(a.elf)

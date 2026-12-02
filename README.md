@@ -105,11 +105,18 @@ MODE=cpu WAD=/path/to/doom1.wad ./reproduce.sh
 The CPU mode:
 
 1. clones `ash-eriga/qwenputer-doom` at the commit pinned by this repository's submodule;
-2. builds the E1M5 ELF with `MAP=5 EVERY=2 RAM_SIZE=0x1fb340 ZONE=0x46000
-   EXTRA_CFLAGS='-DQWEN_SCHEDULE_TABLE'`;
-3. requires ELF sha256 `f8b18584…c9ff320`;
-4. emits `packed.pt` on CPU and requires sha256 `025813c9…e4712`;
-5. steps the LX reference machine to frame 2 and compares the PNG with the oracle.
+2. verifies the committed E1M5 ELF against sha256 `f8b18584…c9ff320`;
+3. emits `packed.pt` on CPU and requires sha256 `025813c9…e4712`;
+4. steps the LX reference machine to frame 2 and compares the PNG with the oracle.
+
+The exact build command is documented in the engine README. A clean-room check showed that the
+ELF is **not byte-reproducible across checkout paths**: two Doom source files compile absolute
+`__FILE__` strings into `.rodata`, so the bytes and section offsets depend on the clone location.
+Those strings do not change gameplay semantics, but they do change the initial machine image and
+therefore the weight file. For that reason this repository carries the exact run artifact in
+[`guest/doom-e1m5-every2.elf`](guest/doom-e1m5-every2.elf). `reproduce.py --build-elf` still runs
+the source build as a diagnostic and prints the resulting hash without substituting it for the run
+artifact.
 
 The notebook [`reproduce.ipynb`](reproduce.ipynb) runs the same stages and includes the Python
 dependency cell.

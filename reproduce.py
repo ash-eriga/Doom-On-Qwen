@@ -24,7 +24,7 @@ ELF_SHA256 = "f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320"
 PACKED_SHA256 = "025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712"
 WAD_MD5 = "f0cefca49926d00903cf57551d901abe"
 # Updated to the engine commit pinned by this repository's submodule.
-ENGINE_COMMIT = "2963a36d0c8813aa0e03592502c98984e67dabda"
+ENGINE_COMMIT = "fc7d6d7b863bddf2e54aaf43bfeff8c52578c3fc"
 ENGINE_URL = "https://github.com/ash-eriga/qwenputer-doom.git"
 
 
@@ -161,6 +161,8 @@ def main() -> int:
     ap.add_argument("--engine-url", default=os.environ.get("ENGINE_URL", ENGINE_URL))
     ap.add_argument("--engine-commit", default=os.environ.get("ENGINE_COMMIT", ENGINE_COMMIT))
     ap.add_argument("--lxsrc", type=Path, default=Path(__file__).resolve().parent / "lxsrc")
+    ap.add_argument("--build-elf", action="store_true",
+                    help="also build the guest as a reproducibility diagnostic (not byte-identical everywhere; see README)")
     ap.add_argument("--skip-gpu", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
 
@@ -170,12 +172,21 @@ def main() -> int:
     print(f"work directory: {work}")
     engine = clone_engine(work, a.engine_url, a.engine_commit)
     prepare_guest(engine, a.wad.resolve())
-    built = build_elf(engine)
     elfdir = work / "elf"
     elfdir.mkdir(exist_ok=True)
     elf = elfdir / "doom-e1m5-every2.elf"
-    shutil.copyfile(built, elf)
-    print(f"ELF ready: {elf}")
+    committed = root / "guest" / "doom-e1m5-every2.elf"
+    if sha256(committed) != ELF_SHA256:
+        raise SystemExit("committed guest ELF sha256 mismatch")
+    shutil.copyfile(committed, elf)
+    print(f"ELF ready: {elf} (committed artifact, sha256 {ELF_SHA256})")
+    if a.build_elf:
+        built = build_elf(engine)
+        got = sha256(built)
+        print(f"locally rebuilt ELF sha256 {got}")
+        if got != ELF_SHA256:
+            print("note: byte identity is not path-independent because the published ELF embeds "
+                  "absolute __FILE__ paths; the committed ELF remains the run artifact")
     packed = emit_weights(engine, a.lxsrc.resolve(), work, a.python)
     reference_smoke(root, engine, a.lxsrc.resolve(), elf, a.wad.resolve(), work, a.python)
 
