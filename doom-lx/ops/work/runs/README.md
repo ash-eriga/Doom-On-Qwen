@@ -84,7 +84,7 @@ plausible".
 `fastemu-lf` is the gate:
 
 ```bash
-cc -O3 -o fastemu-lf ../../../port/native/fastemu-lf.c -lm   # lives in the port submodule
+cc -O3 -o fastemu-lf ../../../port/native/fastemu-lf.c -lm   # lives in the engine, doom-lx/port
 ./fastemu-lf doom-lf.elf --wad doom1.wad \
   --fbp-sym DG_ScreenBuffer --fc-sym qwen_frame_count \
   --keys-sym qwen_key_state --demo-sym qwen_demo_enabled \

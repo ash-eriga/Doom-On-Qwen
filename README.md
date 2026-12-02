@@ -23,8 +23,8 @@ The 120 frames the model generated, played back in order:
 | fact | value | source |
 |---|---:|---|
 | run date | 2026-12-02 | [`run/log-0.txt`](run/log-0.txt) |
-| map | E1M5, shareware `doom1.wad`, unmodified gameplay | build report in engine |
-| input | fixed autopilot key schedule baked into the ELF | engine `port-lf/qwen_schedule.inc` |
+| map | E1M5, shareware `doom1.wad`, unmodified gameplay | [engine build report](doom-lx/port/REPORT-E1M5-EVERY2.md) |
+| input | fixed autopilot key schedule baked into the ELF | [`doom-lx/port/port-lf/qwen_schedule.inc`](doom-lx/port/port-lf/qwen_schedule.inc) |
 | rendered frames | 120 (`frame-0002` … `frame-0121`) | [`run/frames-final/`](run/frames-final) |
 | tokens, frames 2–121 | 49,752,167 | [`reference/frame-tokens.csv`](reference/frame-tokens.csv) |
 | tokens generated in run | 49,800,000 | [`run/result-0.json`](run/result-0.json) |
@@ -110,7 +110,7 @@ A public copy of the shareware WAD with the right MD5 is, for example,
 Then:
 
 ```sh
-git clone --recursive https://github.com/ash-eriga/Doom-On-Qwen
+git clone https://github.com/ash-eriga/Doom-On-Qwen
 cd Doom-On-Qwen
 python reproduce.py --wad /path/to/doom1.wad --mode cpu
 ```
@@ -123,12 +123,12 @@ MODE=cpu WAD=/path/to/doom1.wad ./reproduce.sh
 
 The CPU mode:
 
-1. clones `ash-eriga/qwenputer-doom` at the commit pinned by this repository's submodule;
+1. uses the engine in [`doom-lx/port`](doom-lx/port), part of this repository;
 2. verifies the committed path-neutral E1M5 ELF against sha256 `2e5098dd…d0ef4`;
 3. emits `packed.pt` on CPU and requires sha256 `025813c9…e4712`;
 4. steps the LX reference machine to frame 2 and compares the PNG with the oracle.
 
-The exact build command is documented in the engine README. The published ELF is a path-neutral
+The exact build command is documented in the [engine README](doom-lx/port/README.md). The published ELF is a path-neutral
 rebuild (E2) in [`guest/doom-e1m5-every2.elf`](guest/doom-e1m5-every2.elf). The GPU run itself
 executed the earlier artifact E1, sha256 `f8b1858481e158b36378c49a18ada0bdf25ff927ca6e73c51a0103062c9ff320`, with weights sha256 `025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712`.
 
@@ -213,7 +213,7 @@ directories. Node.js, npm, ffmpeg and a Chromium build supported by `playwright-
 | [`reference/`](reference) | exact frame-token counts, game-state trace, kill contact sheet and network-structure JSON |
 | [`reproduce.py`](reproduce.py), [`reproduce.sh`](reproduce.sh), [`reproduce.ipynb`](reproduce.ipynb) | hardware-agnostic reproduction |
 | [`video/`](video) | teaser source |
-| [`doom-lx/port`](doom-lx/port) | engine submodule (`qwenputer-doom`) at the pinned commit |
+| [`doom-lx/port`](doom-lx/port) | the engine: DoomGeneric port for LX, emitter, megakernel and GPU checker |
 | [`lxsrc/`](lxsrc) | vendored linuxformer LX source used by the emit and checker |
 | [`extras/modal/`](extras/modal) | the original Modal script, kept only as a non-required example |
 | [`doom-lx/oracle/`](doom-lx/oracle) | oracle of the older verified/chunked run, retained for history |
@@ -225,7 +225,6 @@ directories. Node.js, npm, ffmpeg and a Chromium build supported by `playwright-
 - Qwenputer by divagr1925 (MIT): CPU-in-weights emit techniques
 - DoomGeneric by ozkl; Doom © id Software (GPL-2.0)
 - original engine fork: Franzferdinan51/qwenputer-doom
-- engine work: ash-eriga/qwenputer-doom
 - Qwen model architecture: Apache-2.0
 
 Code written for this repository is under [0BSD](LICENSE). That license does not cover Doom,

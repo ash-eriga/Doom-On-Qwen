@@ -7,8 +7,8 @@ it comes first.
 ```
 Doom-On-Qwen  (this repo, 0BSD)
 ├── the guest        Doom + DoomGeneric                        GPL-2.0
-│                    ported for LX in ash-eriga/qwenputer-doom,
-│                    a fork of Franzferdinan51/qwenputer-doom
+│                    ported for LX in doom-lx/port, which started
+│                    as a fork of Franzferdinan51/qwenputer-doom
 ├── the machine      linuxformer, package `lx`                 MIT
 │                    LX: RV32IM + Zba. lx.ref.Machine is the
 │                    executable spec; lx.fast is the kernel
@@ -41,10 +41,9 @@ Qwen3.5-4B** layers. From Qwenputer this project takes the emit method only.
 - **Chocolate Doom contributors** — DoomGeneric carries derived code. **GPL-2.0**.
 - `doom1.wad` is the **shareware** episode, freely redistributable. It is not commercial game data.
 
-- **qwenputer-doom** — the port repo is a fork of
-  [Franzferdinan51/qwenputer-doom](https://github.com/Franzferdinan51/qwenputer-doom), whose first
-  five commits are kept with their authorship. That upstream repo declares no license, so the files
-  it contributed (the original port, `native/fastemu.c`, `live/`) are theirs and are not covered by
+- **qwenputer-doom** — the engine in `doom-lx/port` started as a fork of
+  [Franzferdinan51/qwenputer-doom](https://github.com/Franzferdinan51/qwenputer-doom). That
+  upstream repo declares no license, so the files it contributed (the original port, `native/fastemu.c`, `live/`) are theirs and are not covered by
   this repo's 0BSD. Everything added on top (`port-lf/`, `native/fastemu-lf.c`, `oracle/`) is ours.
 
 `port-lf/build.sh` links this GPL-2.0 code. Built or redistributed binaries of that port are

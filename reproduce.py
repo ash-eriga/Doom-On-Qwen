@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Hardware-agnostic reproduction driver for the E1M5 Doom-in-Qwen run.
 
-CPU stages (default) clone/build the engine, verify the ELF, emit packed.pt, and step the LX
-reference machine to frame 2. GPU modes then run mega_check.py with the published run's flags.
+CPU stages (default) verify (or rebuild) the ELF with the engine in doom-lx/port, emit packed.pt,
+and step the LX reference machine to frame 2. GPU modes then run mega_check.py with the published
+run's flags.
 
 Examples:
     python reproduce.py --wad /path/doom1.wad --mode cpu
@@ -23,9 +24,6 @@ import sys
 ELF_SHA256 = "2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4"
 PACKED_SHA256 = "025813c972be4d57da694cc5830f74d3f0b0b53b533256a0a203f2aaa02e4712"
 WAD_MD5 = "f0cefca49926d00903cf57551d901abe"
-# Updated to the engine commit pinned by this repository's submodule.
-ENGINE_COMMIT = "a2277f0cf1dbdc7a6b5e39b7447b4109571dfb1c"
-ENGINE_URL = "https://github.com/ash-eriga/qwenputer-doom.git"
 
 
 def run(cmd, cwd=None, env=None):
@@ -62,18 +60,6 @@ def need_imports(python: str):
             "  (or set LX_CUDA_HOME to a CUDA 13 toolkit)\n"
             "Use the CPU torch index instead for a CPU-only emit."
         )
-
-
-def clone_engine(work: Path, url: str, commit: str) -> Path:
-    engine = work / "qwenputer-doom"
-    if not (engine / ".git").exists():
-        run(["git", "clone", url, engine])
-    run(["git", "fetch", url], cwd=engine)
-    run(["git", "checkout", "--detach", commit], cwd=engine)
-    actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=engine, text=True).strip()
-    if actual != commit:
-        raise SystemExit(f"engine checkout is {actual}, expected {commit}")
-    return engine
 
 
 def prepare_guest(engine: Path, wad: Path):
@@ -163,8 +149,6 @@ def main() -> int:
     ap.add_argument("--wad", type=Path, required=True,
                     help="shareware doom1.wad v1.9 (MD5 f0cefca49926d00903cf57551d901abe)")
     ap.add_argument("--python", default=sys.executable)
-    ap.add_argument("--engine-url", default=os.environ.get("ENGINE_URL", ENGINE_URL))
-    ap.add_argument("--engine-commit", default=os.environ.get("ENGINE_COMMIT", ENGINE_COMMIT))
     ap.add_argument("--lxsrc", type=Path, default=Path(__file__).resolve().parent / "lxsrc")
     ap.add_argument("--build-elf", action="store_true",
                     help="also rebuild the guest from source and require the same sha256")
@@ -175,7 +159,8 @@ def main() -> int:
     work = a.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     print(f"work directory: {work}")
-    engine = clone_engine(work, a.engine_url, a.engine_commit)
+    engine = root / "doom-lx" / "port"
+    print(f"engine: {engine}")
     if a.mode in ("short", "full"):
         # fail before the weight emit, not after it: a CUDA device and an nvcc matching torch's CUDA
         check = ("import sys; sys.path.insert(0, 'port-asm/integration/gpu/megakernel'); "

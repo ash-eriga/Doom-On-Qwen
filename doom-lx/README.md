@@ -8,7 +8,7 @@ The machine is **linuxformer**'s LX (`lx.ref.Machine`, `lx.fast`), pinned in
 
 | path | |
 |---|---|
-| `port/` | the DoomGeneric port for LX (submodule): `port-lf/build.sh`, the native emulator `native/fastemu-lf.c`, the speed patch |
+| `port/` | the DoomGeneric port for LX (the engine): `port-lf/build.sh`, the native emulator `native/fastemu-lf.c`, the speed patch |
 | `oracle/` | the md5 of every reference frame, the key schedule, and `check_frames.py` |
 | `ops/work/runs/` | GPU drivers, a notebook, and the measured token and throughput numbers |
 | `ops/work/kaggle/run_kaggle.py` | the verifier: chunked prefill plus a strict check on every token |

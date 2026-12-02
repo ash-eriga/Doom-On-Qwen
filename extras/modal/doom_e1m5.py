@@ -8,17 +8,18 @@ from pathlib import Path
 
 import modal
 
-COMMIT = "4958446"  # qwenputer-doom asm-renderer-cost
-REPO = "/root/qwenputer-doom"
-LXSRC = "/root/Doom-On-Qwen/lxsrc"
+ROOT = "/root/Doom-On-Qwen"
+REPO = f"{ROOT}/doom-lx/port"  # the engine
+LXSRC = f"{ROOT}/lxsrc"
 ELF = "/root/doom-e1m5-every2.elf"
 ELF_SHA = "2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4"
 # exists only on the local side; inside the container the script sits at /root and the
 # file is already baked in at ELF
 _here = Path(__file__).resolve()
-LOCAL_ELF = (_here.parents[2] / "guest" / "doom-e1m5-every2.elf") if len(_here.parents) > 2 else None
-if LOCAL_ELF is not None and not LOCAL_ELF.exists():
-    LOCAL_ELF = None
+LOCAL_ROOT = _here.parents[2] if len(_here.parents) > 2 else None
+if LOCAL_ROOT is not None and not (LOCAL_ROOT / "doom-lx" / "port").is_dir():
+    LOCAL_ROOT = None
+LOCAL_ELF = LOCAL_ROOT / "guest" / "doom-e1m5-every2.elf" if LOCAL_ROOT else None
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -29,14 +30,12 @@ image = (
                  "nvidia-cuda-nvcc==13.0.*", "nvidia-cuda-crt==13.0.*", "nvidia-nvvm==13.0.*",
                  "nvidia-cuda-cccl==13.0.*", "nvidia-cuda-runtime==13.0.*")
     .run_commands("pip install --no-deps torchcodec")
+    .add_local_dir(str(LOCAL_ROOT) if LOCAL_ROOT else ROOT, ROOT, copy=True,
+                   ignore=[".git", ".reproduce-work", "**/build", "**/__pycache__", "video/node_modules",
+                           "video/out"])
     .run_commands(
-        f"git clone -q --branch asm-renderer-cost https://github.com/ash-eriga/qwenputer-doom {REPO}"
-        f" && cd {REPO} && git checkout -q {COMMIT}",
         f"cd {REPO} && RES=doom160 STEPS='lxsrc assets' bash port-asm/integration/gpu/setup_gpu.sh --no-check",
     )
-    # checkpoint fix (elfbuild branch e1m5, commit e4530ce): skip the full-attention cache layer
-    .add_local_file(str(Path(__file__).with_name("ckpt-fix.patch")), "/root/ckpt-fix.patch", copy=True)
-    .run_commands(f"cd {REPO} && git apply /root/ckpt-fix.patch")
     .add_local_file(str(LOCAL_ELF) if LOCAL_ELF else ELF, ELF)
 )
 
