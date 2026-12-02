@@ -46,7 +46,8 @@ Requirements:
 
 - a `riscv64-unknown-elf` GCC/binutils toolchain and picolibc (on Debian/Ubuntu:
   `gcc-riscv64-unknown-elf` and `picolibc-riscv64-unknown-elf`); the reference build used GCC
-  14.2.0 on x86-64 Linux
+  14.2.0 (package `14.2.0+19`), binutils 2.42 and picolibc 1.8.9 built from source on x86-64
+  Linux. Debian 13's picolibc 1.8.10 package builds an ELF with a different sha256
 - Python 3 for the WAD pruner
 - shareware `doom1.wad` v1.9 (4,196,020 bytes, MD5 `f0cefca49926d00903cf57551d901abe`) at
   `build/doom1.wad`

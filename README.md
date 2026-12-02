@@ -89,8 +89,7 @@ You need:
 
 - Linux, git, Python 3.11+
 - shareware `doom1.wad` v1.9, MD5 `f0cefca49926d00903cf57551d901abe`
-- a RISC-V bare-metal toolchain and picolibc (`gcc-riscv64-unknown-elf`,
-  `picolibc-riscv64-unknown-elf` on Debian/Ubuntu)
+- only for `--build-elf`: a RISC-V bare-metal toolchain and picolibc (see below)
 - about 16 GB RAM and 10 GB free disk for the CPU weight emit
 - for the GPU stage, an NVIDIA driver >= 580 (CUDA 13) and the GPU listed under "GPU modes"
 
@@ -149,6 +148,13 @@ zero rows.
 Clean clones at two different checkout path lengths both build sha256 `2e5098dde743805e5b6d757bcfb9c77f351e1c9b1d171576d9141308733d0ef4`. Debug sections,
 which did contain toolchain paths, are stripped from the shipped ELF; they are not loaded by the
 machine. `reproduce.py --build-elf` rebuilds from source and requires the same sha256.
+
+That sha256 needs the reference toolchain: `riscv64-unknown-elf` GCC 14.2.0 (Debian/Ubuntu
+package `14.2.0+19`), binutils 2.42, and picolibc 1.8.9 built from source (meson,
+`--buildtype=minsize`, tinystdio, `-msave-restore`); pass its prefix as `PICO`. Other versions build
+a guest with a different hash: Debian 13's packaged picolibc 1.8.10
+(`PICO=/usr/lib/picolibc/riscv64-unknown-elf`) gives `bbb96472…`. The default CPU mode does
+not need a toolchain; it uses the committed ELF.
 
 The notebook [`reproduce.ipynb`](reproduce.ipynb) runs the same stages and includes the Python
 dependency cell.
